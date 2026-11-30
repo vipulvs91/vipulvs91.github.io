@@ -3286,14 +3286,6 @@ input, select, textarea {
 				padding: 0 0.5em 0 0;
 			}
 
-		@media screen and (max-width: 980px) {
-
-			#header .links {
-				display: none;
-			}
-
-		}
-
 		@media screen and (max-width: 736px) {
 
 			#header {
@@ -3303,6 +3295,21 @@ input, select, textarea {
 
 				#header h1 {
 					padding: 0 0 0 1em;
+				}
+
+				#header .links {
+					margin-left: 0.75em;
+					padding-left: 0.75em;
+					white-space: nowrap;
+				}
+
+				#header .links ul li {
+					margin-left: 0.6em;
+					padding-left: 0.6em;
+				}
+
+				#header .links ul li a {
+					letter-spacing: 0.15em;
 				}
 
 				#header .main .search {

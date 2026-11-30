@@ -160,18 +160,27 @@
 			}
 		}
 
-		@include breakpoint('<=medium') {
-			.links {
-				display: none;
-			}
-		}
-
 		@include breakpoint('<=small') {
 			height: 2.75em;
 			line-height: 2.75em;
 
 			h1 {
 				padding: 0 0 0 1em;
+			}
+
+			.links {
+				margin-left: 0.75em;
+				padding-left: 0.75em;
+				white-space: nowrap;
+
+				ul li {
+					margin-left: 0.6em;
+					padding-left: 0.6em;
+
+					a {
+						letter-spacing: 0.15em;
+					}
+				}
 			}
 
 			.main {
