@@ -5,6 +5,16 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content="Portfolio of Vipul V Suresh, Program Manager: technical program management, industrial engineering, data and AI projects." />
+		<link rel="canonical" href="https://vipulvs91.github.io/" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Vipul V Suresh | Portfolio" />
+		<meta property="og:title" content="Vipul V Suresh | Portfolio" />
+		<meta property="og:description" content="Program Manager: technical program management, industrial engineering, data and AI projects." />
+		<meta property="og:url" content="https://vipulvs91.github.io/" />
+		<meta property="og:image" content="https://vipulvs91.github.io/images/logo.jpg" />
+		<meta name="twitter:card" content="summary" />
+		<link rel="icon" type="image/png" href="images/favicon.png" />
+		<link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
 		<link rel="stylesheet" href="assets/css/main.css" />
 	</head>
 	<body class="is-preload">
@@ -28,6 +38,26 @@
 				<article class="post">
 					<header>
 						<div class="title">
+							<h2><a href="projects/thermal-segmentation/">Thermal Image Segmentation: Revival</a></h2>
+							<p>Re-evaluating a 2020 U-Net project with honest metrics in PyTorch</p>
+						</div>
+					</header>
+					<a href="projects/thermal-segmentation/" class="image featured"><img src="images/thermal-segmentation-revival.jpg" alt="Title slide: Thermal Image Segmentation and Annotation, with a U-Net architecture diagram" /></a>
+					<p>Revived my 2020 IE7615 project on segmenting pedestrians and vehicles in thermal camera images.
+						Rebuilt the evaluation around IoU and Dice and ran a seven-run ablation on the KAIST and NUANCE datasets:
+						the plain U-Net baseline scored best (IoU 0.80 on NUANCE, 0.55 on KAIST), and the original 78% pixel-accuracy
+						figure could not tell a working model from one that predicts nothing.</p>
+					<footer>
+						<ul class="actions">
+							<li><a href="projects/thermal-segmentation/" class="button large">View slides</a></li>
+							<li><a href="https://github.com/vipulvs91/Thermal-Image-segmentation" class="button large">2020 code</a></li>
+						</ul>
+					</footer>
+				</article>
+
+				<article class="post">
+					<header>
+						<div class="title">
 							<h2><a href="https://github.com/vipulvs91/Database-Management-for-Analytics">Database Management for Analytics</a></h2>
 							<p>Database design for analytics on MySQL and MongoDB</p>
 						</div>
@@ -38,23 +68,6 @@
 					<footer>
 						<ul class="actions">
 							<li><a href="https://github.com/vipulvs91/Database-Management-for-Analytics" class="button large">View project</a></li>
-						</ul>
-					</footer>
-				</article>
-
-				<article class="post">
-					<header>
-						<div class="title">
-							<h2><a href="https://github.com/vipulvs91/Thermal-Image-segmentation">Neural Networks and Deep Learning Project</a></h2>
-							<p>Semantic segmentation of thermal images using the U-Net algorithm (to be revised)</p>
-						</div>
-					</header>
-					<a href="https://github.com/vipulvs91/Thermal-Image-segmentation" class="image featured"><img src="images/thermal-segmentation.png" alt="Thermal image segmentation results" /></a>
-					<p>(To be revised) Achieved a binary cross-entropy loss of 0.118 against a benchmark of 0.0172
-						for segmentation of IR images from the university's ADAS dataset, trained on the U-Net algorithm in Jupyter Notebook.</p>
-					<footer>
-						<ul class="actions">
-							<li><a href="https://github.com/vipulvs91/Thermal-Image-segmentation" class="button large">View project</a></li>
 						</ul>
 					</footer>
 				</article>

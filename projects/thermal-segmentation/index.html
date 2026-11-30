@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thermal Image Segmentation: Revival | Vipul V Suresh</title>
+<meta name="description" content="Slides: reviving a 2020 thermal-image segmentation project with IoU/Dice evaluation, a seven-run ablation on KAIST and NUANCE, and a pseudo-labeling experiment.">
+<link rel="canonical" href="https://vipulvs91.github.io/projects/thermal-segmentation/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Vipul V Suresh | Portfolio">
+<meta property="og:title" content="Thermal Image Segmentation: Revival">
+<meta property="og:description" content="Re-evaluating a 2020 U-Net project with honest metrics: a seven-run ablation on KAIST and NUANCE thermal datasets.">
+<meta property="og:url" content="https://vipulvs91.github.io/projects/thermal-segmentation/">
+<meta property="og:image" content="https://vipulvs91.github.io/images/thermal-segmentation-revival.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../images/favicon.png">
+<link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* Dark viewer chrome around 16:9 slides styled after the 2020 PPTX
+   (Office palette; Aharoni-style display caps -> Oswald; Calibri -> Lato). */
+:root {
+  --chrome: #1F1F1F;
+  --chrome-fg: #D8D8D8;
+  --ink: #1E1E1E;
+  --ink-2: #4A4A4A;
+  --ink-3: #7A7A7A;
+  --paper: #FFFFFF;
+  --mist: #F1F1F1;
+  --rule: #BFBFBF;
+  --charcoal: #2E2E2E;
+  --charcoal-2: #3B3B3B;
+  --orange: #ED7D31;
+  --blue: #4472C4;
+  --gray-acc: #A5A5A5;
+  --rose: #B9776B;
+  --taupe: #A68A85;
+  --display: 'Oswald', 'Aharoni', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Lato', 'Calibri', 'Segoe UI', Arial, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--chrome);
+  color: var(--chrome-fg);
+  font-family: var(--body);
+  overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+
+.viewer { height: 100%; display: flex; flex-direction: column; }
+.viewport { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-block: max(16px, env(safe-area-inset-top, 0px)) 8px; }
+.frame { position: relative; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.stage {
+  position: absolute; top: 0; left: 0;
+  width: 1280px; height: 720px;
+  transform-origin: 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.rotate { display: none; text-align: center; font-size: 13px; color: #9A9A9A; padding: 4px 0; }
+@media (orientation: portrait) and (max-width: 640px) { .rotate { display: block; } }
+
+.controls {
+  display: flex; align-items: center; gap: 10px;
+  max-width: 1280px; width: 100%; margin: 0 auto;
+  padding: 8px 0 max(12px, env(safe-area-inset-bottom, 0px));
+  font-size: 13px;
+}
+.btn {
+  background: #2E2E2E; color: #fff; border: 1px solid #4A4A4A;
+  border-radius: 4px; padding: 6px 14px; font: inherit; font-size: 15px; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: #3A3A3A; border-color: var(--orange); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn.back { font-size: 13px; padding: 7px 12px; }
+.now { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #A8A8A8; }
+.count { font-variant-numeric: tabular-nums; color: #fff; min-width: 48px; text-align: right; }
+.hint { color: #6E6E6E; }
+@media (max-width: 640px) { .hint, .now { display: none; } .count { margin-left: auto; } }
+
+/* ---------- slide primitives ---------- */
+.slide { position: absolute; inset: 0; display: none; }
+.slide.on { display: block; }
+
+.hd { position: absolute; top: 38px; left: 64px; right: 64px; }
+.hd h2 {
+  margin: 0; font-family: var(--display); font-weight: 600; font-size: 34px;
+  letter-spacing: .02em; text-transform: uppercase; color: var(--ink); line-height: 1.1;
+}
+.bar { width: 64px; height: 5px; background: var(--orange); margin-top: 12px; }
+.bd { position: absolute; top: 128px; left: 64px; right: 64px; bottom: 54px; }
+.pg { position: absolute; bottom: 18px; right: 28px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cite { position: absolute; bottom: 18px; left: 64px; font-size: 13px; color: var(--ink-3); }
+
+.label { font-family: var(--display); font-size: 15px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); }
+.cap { font-size: 14px; color: var(--ink-3); line-height: 1.4; margin-top: 8px; }
+
+ul.sq { list-style: none; margin: 0; padding: 0; }
+ul.sq li { position: relative; padding-left: 26px; margin-bottom: 12px; }
+ul.sq li::before { content: ""; position: absolute; left: 2px; top: .52em; width: 9px; height: 9px; background: var(--orange); }
+.on-dark ul.sq li { color: rgba(255,255,255,.92); }
+
+img.fig { display: block; max-width: 100%; }
+table { color: inherit; font-size: inherit; }
+.tnum { font-variant-numeric: tabular-nums; }
+code { font-family: var(--mono); font-size: .82em; }
+
+/* light section slide */
+.sec-lt { background: var(--mist); }
+.sec-lt .sec-title { position: absolute; left: 72px; top: 0; bottom: 0; width: 330px; display: flex; flex-direction: column; justify-content: center; }
+.sec-lt .sec-title h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 58px; text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; color: var(--ink); }
+.sec-lt .vrule { position: absolute; left: 430px; top: 110px; bottom: 110px; width: 2px; background: var(--rule); }
+.sec-lt .sec-body { position: absolute; left: 480px; right: 72px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+
+/* dark-shape section slide */
+.shape {
+  position: absolute; left: 0; top: 210px; width: 740px; height: 330px; background: var(--charcoal);
+  clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+  display: flex; flex-direction: column; justify-content: center; padding-left: 88px;
+}
+.shape h2 { margin: 0; color: #fff; font-family: var(--display); font-weight: 700; font-size: 56px; text-transform: uppercase; line-height: 1.02; letter-spacing: .01em; }
+.shape .sub { color: rgba(255,255,255,.7); font-size: 19px; margin-top: 16px; }
+.hexes { position: absolute; right: 70px; top: 40px; }
+
+/* title */
+.t-left { position: absolute; left: 96px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; }
+.t-eyebrow { font-family: var(--display); font-size: 17px; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 18px; }
+.t-h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 64px; line-height: 1.02; text-transform: uppercase; color: var(--ink); }
+.t-sub { margin-top: 20px; font-size: 21px; color: var(--ink-2); max-width: 560px; }
+.t-by { position: absolute; left: 470px; top: 540px; background: #000; color: #fff; padding: 16px 26px; font-size: 17px; line-height: 1.55; z-index: 1; }
+.t-panel { position: absolute; right: 0; top: 0; width: 470px; height: 720px; background: var(--charcoal); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.t-panel .pcap { font-family: var(--display); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+
+/* contents */
+.chips { position: absolute; left: 140px; right: 140px; top: 230px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 26px; }
+.chip { height: 74px; display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-family: var(--display); font-size: 21px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.chip i { font-style: normal; font-size: 15px; opacity: .75; }
+
+/* what is segmentation */
+.seg-left { position: absolute; left: 64px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; }
+.seg-right { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; background: var(--charcoal-2); padding: 64px 52px; color: #fff; }
+.seg-right h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 34px; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+.formula { display: flex; gap: 14px; margin-top: 18px; }
+.formula div { flex: 1; border: 1px solid #D9D9D9; padding: 10px 14px; font-size: 17px; }
+.formula b { display: block; font-family: var(--display); font-weight: 500; letter-spacing: .08em; color: var(--orange); font-size: 14px; text-transform: uppercase; margin-bottom: 2px; }
+
+/* approach */
+.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+.stg { background: #fff; border-left: 5px solid var(--blue); padding: 14px 18px; }
+.stg .n { font-family: var(--display); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+.stg .t { font-weight: 900; font-size: 19px; margin: 2px 0 4px; }
+.stg .d { font-size: 16px; color: var(--ink-2); line-height: 1.35; }
+.stg.s3 { border-color: var(--orange); }
+.stg.s3 .n { color: var(--orange); }
+
+/* datasets */
+.ds { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.ds h3 { margin: 0 0 14px; font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: .04em; text-transform: uppercase; }
+.dstat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dstat div { background: var(--mist); padding: 12px 14px; }
+.dstat b { display: block; font-family: var(--display); font-weight: 600; font-size: 34px; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dstat span { display: block; font-size: 14px; line-height: 1.3; margin-top: 4px; color: var(--ink-2); }
+.ds .facts { margin-top: 18px; font-size: 18px; }
+.ds .facts li { margin-bottom: 8px; }
+.share { margin-top: 18px; }
+.share .trk { height: 18px; background: #EEEEEE; position: relative; }
+.share .fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.share .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+
+/* bar charts */
+.bars { display: grid; align-items: center; row-gap: 8px; column-gap: 14px; font-size: 15.5px; }
+.bars .nm { color: var(--ink-2); white-space: nowrap; }
+.bars .trk { height: 20px; background: #EEEEEE; position: relative; }
+.bars .fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.bars .val { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.bars .hdr { font-family: var(--display); font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.f-k { background: var(--blue); }
+.f-n { background: var(--orange); }
+.f-r { background: var(--gray-acc); }
+.f-d { background: var(--charcoal); }
+.legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin-top: 10px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+/* experiment cards */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.step { background: var(--mist); padding: 14px 18px 16px; min-height: 196px; display: flex; flex-direction: column; }
+.step .no { font-family: var(--display); font-size: 40px; font-weight: 700; color: var(--orange); line-height: 1; }
+.step .t { font-weight: 900; font-size: 18px; margin: 6px 0 4px; }
+.step .d { font-size: 15.5px; color: var(--ink-2); line-height: 1.35; flex: 1; }
+.step code { display: block; margin-top: 8px; background: #fff; border: 1px solid #DADADA; padding: 5px 8px; font-size: 12.5px; color: var(--ink); word-break: break-word; }
+.strip-note { margin-top: 16px; background: var(--charcoal); color: #fff; padding: 10px 18px; font-size: 16px; display: flex; gap: 28px; flex-wrap: wrap; }
+.strip-note b { color: var(--orange); font-weight: 700; }
+
+/* tiles */
+.tiles { position: absolute; left: 790px; right: 64px; top: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ntiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tile { border: 1px solid #D0D0D0; padding: 14px 18px; background: #fff; }
+.tile .v { font-family: var(--display); font-weight: 600; font-size: 46px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ntiles .tile .v { font-size: 40px; }
+.tile .l { font-size: 15px; color: var(--ink-2); margin-top: 6px; line-height: 1.3; }
+.tile.k { border-top: 5px solid var(--blue); }
+.tile.n { border-top: 5px solid var(--orange); }
+.tile.r { border-top: 5px solid var(--gray-acc); }
+
+/* annotated curves */
+.notes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 14px; }
+.note { border-top: 4px solid var(--orange); padding-top: 10px; font-size: 17px; line-height: 1.4; }
+.note .nh { display: block; font-family: var(--display); font-weight: 500; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
+.note.alert { border-top-color: #C0392B; }
+.curve-lbl { font-family: var(--display); font-size: 16px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 4px; display: flex; justify-content: space-between; }
+.curve-lbl em { font-style: normal; color: var(--orange); }
+
+/* metric-by-stage slides */
+.mchart { position: absolute; left: 64px; top: 128px; width: 780px; }
+.mnotes { position: absolute; left: 890px; right: 56px; top: 150px; bottom: 60px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.qn { border-left: 4px solid var(--orange); padding: 2px 0 2px 14px; font-size: 16.5px; line-height: 1.38; }
+.qn b.h { font-family: var(--display); font-weight: 500; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); display: block; }
+
+/* conclusion */
+.c-band { position: absolute; left: 0; right: 0; top: 56px; height: 318px; background: var(--charcoal-2); }
+.c-band .ct { position: absolute; left: 72px; top: 0; bottom: 0; width: 330px; display: flex; flex-direction: column; justify-content: center; }
+.c-band .ct h2 { margin: 0; color: #fff; font-family: var(--display); font-weight: 700; font-size: 52px; text-transform: uppercase; }
+.c-band .vrule { position: absolute; left: 410px; top: 50px; bottom: 50px; width: 2px; background: rgba(255,255,255,.3); }
+.c-band .cb { position: absolute; left: 450px; right: 64px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; font-size: 19px; }
+.c-band .cb li { margin-bottom: 10px; }
+.c-imgs { position: absolute; left: 260px; right: 260px; top: 392px; }
+
+/* references */
+.refs { columns: 2; column-gap: 48px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); margin: 0; padding-left: 24px; }
+.refs li { break-inside: avoid; margin-bottom: 12px; }
+.refs em { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="viewer">
+  <div class="viewport" id="viewport">
+    <div class="frame" id="frame">
+      <div class="stage" id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide" data-title="Title">
+  <div class="t-left">
+    <div class="t-eyebrow">IE7615 · Neural Networks &amp; Deep Learning · Revival</div>
+    <h1 class="t-h1">Thermal Image<br>Segmentation and<br>Annotation</h1>
+    <div class="t-sub">The Fall 2020 project, re-run with honest metrics, a modern training recipe and cross-dataset pseudo-labels.</div>
+  </div>
+  <div class="t-by">By: Vipul V Suresh<br>Original: 12/10/2020 · Revival: November 2026</div>
+  <div class="t-panel">
+    <svg viewBox="0 0 540 400" width="400" height="296" role="img" aria-label="U-Net diagram: encoder blocks of 16, 32, 64 and 128 filters, a 256-filter bottleneck, and a mirrored decoder joined by skip connections">
+      <defs>
+        <marker id="tah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9A9A9A"/></marker>
+        <marker id="tao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ED7D31"/></marker>
+      </defs>
+      <g font-family="Lato, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+        <rect x="20" y="20" width="56" height="86" fill="#4472C4"/><text x="48" y="68" fill="#fff">16</text>
+        <rect x="70" y="128" width="56" height="66" fill="#4472C4"/><text x="98" y="166" fill="#fff">32</text>
+        <rect x="120" y="216" width="56" height="50" fill="#4472C4"/><text x="148" y="246" fill="#fff">64</text>
+        <rect x="170" y="288" width="56" height="38" fill="#4472C4"/><text x="198" y="312" fill="#fff">128</text>
+        <rect x="236" y="342" width="68" height="34" fill="#FFFFFF"/><text x="270" y="364" fill="#2E2E2E">256</text>
+        <rect x="314" y="288" width="56" height="38" fill="#ED7D31"/><text x="342" y="312" fill="#fff">128</text>
+        <rect x="364" y="216" width="56" height="50" fill="#ED7D31"/><text x="392" y="246" fill="#fff">64</text>
+        <rect x="414" y="128" width="56" height="66" fill="#ED7D31"/><text x="442" y="166" fill="#fff">32</text>
+        <rect x="464" y="20" width="56" height="86" fill="#ED7D31"/><text x="492" y="68" fill="#fff">16</text>
+        <g stroke="#9A9A9A" stroke-width="2" fill="none">
+          <path d="M54 108 L84 126" marker-end="url(#tah)"/><path d="M104 196 L134 214" marker-end="url(#tah)"/>
+          <path d="M154 268 L184 286" marker-end="url(#tah)"/><path d="M210 328 L244 340" marker-end="url(#tah)"/>
+          <path d="M296 340 L330 328" marker-end="url(#tah)"/><path d="M356 286 L386 268" marker-end="url(#tah)"/>
+          <path d="M406 214 L436 196" marker-end="url(#tah)"/><path d="M456 126 L486 108" marker-end="url(#tah)"/>
+        </g>
+        <g stroke="#ED7D31" stroke-width="2" stroke-dasharray="6 5" fill="none">
+          <path d="M78 63 L460 63" marker-end="url(#tao)"/><path d="M128 161 L410 161" marker-end="url(#tao)"/>
+          <path d="M178 241 L360 241" marker-end="url(#tao)"/><path d="M228 307 L310 307" marker-end="url(#tao)"/>
+        </g>
+      </g>
+    </svg>
+    <div class="pcap">U-Net · 16 → 256 filters</div>
+  </div>
+</section>
+
+<!-- 2 CONTENTS -->
+<section class="slide" data-title="Contents">
+  <div class="hd"><h2>Contents</h2><div class="bar"></div></div>
+  <div class="chips">
+    <div class="chip" style="background:var(--rose)"><i>01</i>Problem</div>
+    <div class="chip" style="background:var(--rose)"><i>02</i>Approach</div>
+    <div class="chip" style="background:var(--rose)"><i>03</i>Datasets</div>
+    <div class="chip" style="background:var(--taupe)"><i>04</i>Ground truth</div>
+    <div class="chip" style="background:var(--taupe)"><i>05</i>Model</div>
+    <div class="chip" style="background:var(--taupe)"><i>06</i>Experiments</div>
+    <div class="chip" style="background:#9E9E9E"><i>07</i>Results</div>
+    <div class="chip" style="background:#9E9E9E"><i>08</i>Conclusion</div>
+    <div class="chip" style="background:#9E9E9E"><i>09</i>What's next</div>
+  </div>
+</section>
+
+<!-- 3 PROBLEM -->
+<section class="slide sec-lt" data-title="Problem">
+  <div class="sec-title"><h2>Problem</h2><div class="bar"></div></div>
+  <div class="vrule"></div>
+  <div class="sec-body">
+    <ul class="sq" style="font-size:19px">
+      <li><b>The metric hid failure.</b> The 2020 notebook logged 78.47% pixel accuracy on NUANCE. An all-empty mask scores ≈82% there, and 99% on KAIST.</li>
+      <li><b>The loss rewarded predicting nothing at first.</b> Plain BCE on KAIST predicted no foreground for 12 epochs.</li>
+      <li><b>NUANCE labels are heuristic.</b> Its masks come from intensity thresholds, not people drawing outlines.</li>
+    </ul>
+    <div style="background:#fff;padding:18px 22px;margin-top:8px">
+      <div class="label" style="margin-bottom:10px">Pixel accuracy · higher is "better"</div>
+      <div class="bars" style="grid-template-columns:250px 1fr 64px">
+        <span class="nm">NUANCE · 2020 U-Net</span><div class="trk"><div class="fill f-n" style="width:78.47%"></div></div><span class="val">78.5%</span>
+        <span class="nm">NUANCE · predict nothing</span><div class="trk"><div class="fill f-d" style="width:82.1%"></div></div><span class="val">82.1%</span>
+        <span class="nm">KAIST · predict nothing</span><div class="trk"><div class="fill f-d" style="width:99.0%"></div></div><span class="val">99.0%</span>
+      </div>
+      <div class="cap">"Predict nothing" scores use the measured foreground share: 17.9% of NUANCE pixels (masks rebuilt with the 2020 recipe) and 0.99% of KAIST pixels.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 WHAT IS SEGMENTATION -->
+<section class="slide" data-title="What is segmentation">
+  <div class="seg-left">
+    <div class="label" style="margin-bottom:8px">Overlap of prediction and label</div>
+    <svg viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="Two overlapping ellipses inside a frame: G for labelled pixels and P for predicted pixels; their overlap is P intersect G; the rest of the frame is background">
+      <defs>
+        <clipPath id="clipG"><ellipse cx="265" cy="150" rx="135" ry="100"/></clipPath>
+      </defs>
+      <rect x="1" y="1" width="638" height="298" fill="#F6F6F6" stroke="#BFBFBF" stroke-width="2"/>
+      <ellipse cx="265" cy="150" rx="135" ry="100" fill="rgba(68,114,196,.22)" stroke="#4472C4" stroke-width="3"/>
+      <ellipse cx="385" cy="150" rx="135" ry="100" fill="rgba(237,125,49,.22)" stroke="#ED7D31" stroke-width="3"/>
+      <ellipse cx="385" cy="150" rx="135" ry="100" fill="rgba(46,46,46,.45)" clip-path="url(#clipG)"/>
+      <g font-family="Lato, Arial, sans-serif" text-anchor="middle">
+        <text x="190" y="146" font-size="22" font-weight="900" fill="#2F539B">G</text>
+        <text x="190" y="170" font-size="14" fill="#2F539B">labelled</text>
+        <text x="460" y="146" font-size="22" font-weight="900" fill="#B85A17">P</text>
+        <text x="460" y="170" font-size="14" fill="#B85A17">predicted</text>
+        <text x="325" y="156" font-size="18" font-weight="900" fill="#fff">P ∩ G</text>
+        <text x="20" y="284" font-size="14" fill="#7A7A7A" text-anchor="start">Background: most of the frame, ignored by IoU and Dice</text>
+      </g>
+    </svg>
+    <div class="formula">
+      <div><b>IoU</b>|P ∩ G| ÷ |P ∪ G|</div>
+      <div><b>Dice</b>2|P ∩ G| ÷ (|P| + |G|)</div>
+    </div>
+    <div class="cap">An empty prediction has P ∩ G = 0, so it scores 0 on both, however much background it gets right.</div>
+  </div>
+  <div class="seg-right on-dark">
+    <h2>What is segmentation</h2>
+    <div class="bar" style="margin-bottom:34px"></div>
+    <ul class="sq" style="font-size:19px">
+      <li>Pixel-level labelling of the classes in an image</li>
+      <li>The output is not a number or a bounding box. It is an image the same size as the input.</li>
+      <li>Here it is binary: obstacle (pedestrian or vehicle) vs. background</li>
+      <li>Scored with IoU and Dice, which measure overlap with the labelled mask</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 WHY THERMAL -->
+<section class="slide" data-title="Why thermal imaging">
+  <div class="hd"><h2>Why thermal imaging</h2><div class="bar"></div></div>
+  <div class="bd">
+    <svg viewBox="0 0 1152 200" width="1152" height="200" role="img" aria-label="Wavelength bands on a log scale from 0.3 to 16 micrometres: visible light, near, short-wave and mid-wave infrared, then the long-wave infrared band from 8 to 14 micrometres where thermal cameras operate; human body emission peaks near 9.4 micrometres">
+      <defs>
+        <linearGradient id="vis" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#7B4FC4"/><stop offset=".3" stop-color="#4472C4"/><stop offset=".55" stop-color="#5BAA5B"/><stop offset=".75" stop-color="#E8C547"/><stop offset="1" stop-color="#D9534F"/>
+        </linearGradient>
+      </defs>
+      <g font-family="Lato, Arial, sans-serif">
+        <text x="993" y="22" font-size="14" fill="#C0392B" text-anchor="middle" font-weight="700">body heat peaks ≈ 9.4 µm</text>
+        <line x1="993" y1="28" x2="993" y2="112" stroke="#C0392B" stroke-width="2" stroke-dasharray="4 3"/>
+        <rect x="120" y="44" width="154" height="56" fill="url(#vis)"/>
+        <rect x="274" y="44" width="192" height="56" fill="#E4E4E4"/>
+        <rect x="466" y="44" width="211" height="56" fill="#D4D4D4"/>
+        <rect x="677" y="44" width="141" height="56" fill="#C4C4C4"/>
+        <rect x="818" y="44" width="130" height="56" fill="#FFFFFF" stroke="#C4C4C4" stroke-dasharray="4 4"/>
+        <rect x="948" y="44" width="155" height="56" fill="#ED7D31"/>
+        <g font-size="15" text-anchor="middle" font-weight="700">
+          <text x="197" y="77" fill="#fff">Visible</text>
+          <text x="370" y="77" fill="#4A4A4A">Near IR</text>
+          <text x="571" y="77" fill="#4A4A4A">Short-wave IR</text>
+          <text x="747" y="77" fill="#4A4A4A">Mid-wave IR</text>
+          <text x="883" y="77" fill="#9A9A9A" font-weight="400">mostly absorbed</text>
+          <text x="1025" y="77" fill="#fff">Long-wave IR</text>
+        </g>
+        <line x1="40" y1="112" x2="1112" y2="112" stroke="#4A4A4A" stroke-width="1.5"/>
+        <g font-size="13" fill="#4A4A4A" text-anchor="middle">
+          <line x1="120" y1="108" x2="120" y2="116" stroke="#4A4A4A"/><text x="120" y="132">0.4</text>
+          <line x1="274" y1="108" x2="274" y2="116" stroke="#4A4A4A"/><text x="274" y="132">0.7</text>
+          <line x1="466" y1="108" x2="466" y2="116" stroke="#4A4A4A"/><text x="466" y="132">1.4</text>
+          <line x1="677" y1="108" x2="677" y2="116" stroke="#4A4A4A"/><text x="677" y="132">3</text>
+          <line x1="818" y1="108" x2="818" y2="116" stroke="#4A4A4A"/><text x="818" y="132">5</text>
+          <line x1="948" y1="108" x2="948" y2="116" stroke="#4A4A4A"/><text x="948" y="132">8</text>
+          <line x1="1103" y1="108" x2="1103" y2="116" stroke="#4A4A4A"/><text x="1103" y="132">14 µm</text>
+        </g>
+        <g font-size="15" font-weight="700" text-anchor="middle">
+          <path d="M120 150 L120 158 L274 158 L274 150" fill="none" stroke="#4472C4" stroke-width="2"/>
+          <text x="197" y="182" fill="#4472C4">RGB cameras</text>
+          <path d="M948 150 L948 158 L1103 158 L1103 150" fill="none" stroke="#ED7D31" stroke-width="2"/>
+          <text x="1025" y="182" fill="#B85A17">Thermal cameras</text>
+        </g>
+      </g>
+    </svg>
+    <div class="cap">Wavelength on a log scale. A body at 37 °C radiates most strongly near 9.4 µm (Wien's law), inside the 8–14 µm band seen by long-wave thermal cameras such as the FLIR Boson used for NUANCE.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px;font-size:18.5px">
+      <ul class="sq">
+        <li>It reads emitted heat, so it works in darkness and headlight glare</li>
+        <li>It backs up RGB cameras in ADAS when lighting fails</li>
+      </ul>
+      <ul class="sq">
+        <li>Segmentation localizes obstacles, which helps scene understanding</li>
+        <li>Uses: ADAS, industrial inspection, law enforcement, medical imaging</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 APPROACH -->
+<section class="slide sec-lt" data-title="Approach">
+  <div class="sec-title"><h2>Approach</h2><div class="bar"></div></div>
+  <div class="vrule"></div>
+  <div class="sec-body">
+    <div style="font-size:19px">Pedestrians and vehicles are merged into one <b>obstacle</b> class. Each stage changes <b>one</b> thing, so every row of the ablation can be explained.</div>
+    <div class="stages">
+      <div class="stg"><div class="n">Stage 0</div><div class="t">Honest baseline</div><div class="d">The 2020 U-Net and BCE loss, with a 70:15:15 split and IoU / Dice on the test set</div></div>
+      <div class="stg"><div class="n">Stage 1</div><div class="t">Loss + augmentation</div><div class="d">BCE + Dice loss, Albumentations, AdamW with cosine warm restarts</div></div>
+      <div class="stg"><div class="n">Stage 2</div><div class="t">Pretrained encoder</div><div class="d">SMP U-Net with an ImageNet ResNet-18 encoder and two-phase fine-tuning</div></div>
+      <div class="stg s3"><div class="n">Stage 3</div><div class="t">Pseudo-labels</div><div class="d">Relabel NUANCE with the KAIST-trained Stage 2 model, then retrain</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 DATASETS -->
+<section class="slide" data-title="Datasets">
+  <div class="hd"><h2>Datasets</h2><div class="bar"></div></div>
+  <div class="bd">
+    <div class="ds">
+      <div>
+        <h3 style="color:var(--blue)">KAIST Multispectral Pedestrian</h3>
+        <div class="dstat">
+          <div><b>1,702</b><span>image–mask pairs</span></div>
+          <div><b>0.99%</b><span>pixels foreground</span></div>
+          <div><b>0%</b><span>frames with no foreground</span></div>
+        </div>
+        <div class="share">
+          <div class="trk"><div class="fill f-k" style="width:4.95%"></div></div>
+          <div class="lbl"><span>Foreground share</span><span>scale 0–20%</span></div>
+        </div>
+        <ul class="sq facts">
+          <li>Masks drawn by hand (Ghose et al., 2019) [2]</li>
+          <li>Split <span class="tnum">1,190 / 256 / 256</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--orange)">NUANCE autonomous car</h3>
+        <div class="dstat">
+          <div><b>1,806</b><span>frames (every 20th of 36,120)</span></div>
+          <div><b>17.9%</b><span>pixels foreground</span></div>
+          <div><b>9.5%</b><span>frames with no foreground</span></div>
+        </div>
+        <div class="share">
+          <div class="trk"><div class="fill f-n" style="width:89.5%"></div></div>
+          <div class="lbl"><span>Foreground share</span><span>scale 0–20%</span></div>
+        </div>
+        <ul class="sq facts">
+          <li>FLIR Boson camera on Northeastern's NUANCE car, Boston</li>
+          <li>No manual labels: K-means + threshold masks mark everything warm</li>
+          <li>Split <span class="tnum">1,264 / 271 / 271</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="cite">[2][3][7]</div>
+</section>
+
+<!-- 8 GROUND TRUTH -->
+<section class="slide" data-title="Ground truth for NUANCE">
+  <div class="hd"><h2>Ground truth for NUANCE</h2><div class="bar"></div></div>
+  <div class="bd">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:44px;font-size:17px">
+      <div>
+        <div class="label" style="margin-bottom:8px">2020 · methods compared</div>
+        <ul class="sq">
+          <li style="margin-bottom:6px">Otsu threshold</li>
+          <li style="margin-bottom:6px">Global threshold + K-means clean-up</li>
+          <li style="margin-bottom:6px"><b>To-zero threshold + binary filter</b>, chosen by inspection</li>
+          <li style="margin-bottom:6px">Canny edges</li>
+        </ul>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:8px">2026 · Stage 3 pseudo-labels</div>
+        <ul class="sq">
+          <li style="margin-bottom:6px">Thresholds mark <b>everything warm</b>: facades, parked cars, the car's own hood</li>
+          <li style="margin-bottom:6px">The KAIST Stage 2 model relabels each frame: &gt;0.75 → obstacle, &lt;0.25 → background, otherwise keep K-means</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:22px;border-top:1px solid #DDD;padding-top:16px">
+      <div class="label" style="margin-bottom:12px;color:var(--ink-2)">What each mask set marks as foreground</div>
+      <div class="bars" style="grid-template-columns:280px 1fr 70px 1fr 70px">
+        <span></span><span class="hdr">Pixels marked foreground (0–20%)</span><span></span><span class="hdr">Frames with none (0–20%)</span><span></span>
+        <span class="nm">KAIST · hand-drawn</span>
+        <div class="trk"><div class="fill f-k" style="width:4.95%"></div></div><span class="val">0.99%</span>
+        <div class="trk"><div class="fill f-k" style="width:0%"></div></div><span class="val">0%</span>
+        <span class="nm">NUANCE · K-means (2020 recipe)</span>
+        <div class="trk"><div class="fill f-n" style="width:89.5%"></div></div><span class="val">17.9%</span>
+        <div class="trk"><div class="fill f-n" style="width:47.5%"></div></div><span class="val">9.5%</span>
+        <span class="nm">NUANCE · refined (Stage 3)</span>
+        <div class="trk"><div class="fill f-r" style="width:2.45%"></div></div><span class="val">0.49%</span>
+        <div class="trk"><div class="fill f-r" style="width:94%"></div></div><span class="val">18.8%</span>
+      </div>
+      <div class="cap" style="margin-top:14px">Measured over all frames of each dataset. The refined set keeps only the KAIST model's confident pixels, and on NUANCE it was confident mostly about background.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 MODEL IMPLEMENTATION -->
+<section class="slide" data-title="Model implementation">
+  <svg class="hexes" width="420" height="300" viewBox="0 0 420 300" aria-hidden="true">
+    <polygon points="70,8 132,44 132,116 70,152 8,116 8,44" fill="none" stroke="#2E2E2E" stroke-width="2"/>
+    <polygon points="230,40 310,86 310,178 230,224 150,178 150,86" fill="#111"/>
+    <polygon points="350,120 412,156 412,228 350,264 288,228 288,156" fill="none" stroke="#2E2E2E" stroke-width="2"/>
+    <polygon points="110,170 150,193 150,239 110,262 70,239 70,193" fill="none" stroke="#2E2E2E" stroke-width="2"/>
+  </svg>
+  <div class="shape">
+    <h2>Model<br>implementation</h2>
+    <div class="sub">Custom U-Net (Stages 0–1) · SMP U-Net + ResNet-18 (Stages 2–3)</div>
+  </div>
+</section>
+
+<!-- 10 ARCHITECTURE -->
+<section class="slide" data-title="U-Net architecture">
+  <div class="hd"><h2>U-Net architecture</h2><div class="bar"></div></div>
+  <div class="bd" style="display:grid;grid-template-columns:540px 1fr;gap:40px">
+    <div>
+      <svg viewBox="0 0 540 400" width="540" height="400" role="img" aria-label="U-Net diagram: four encoder blocks with 16, 32, 64 and 128 filters, a 256-filter bottleneck, and four decoder blocks joined to the encoder by skip connections">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A4A4A"/></marker>
+          <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ED7D31"/></marker>
+        </defs>
+        <g font-family="Lato, Arial, sans-serif" font-size="13" text-anchor="middle">
+          <rect x="20" y="20" width="56" height="86" fill="#4472C4"/><text x="48" y="68" fill="#fff" font-weight="700">16</text>
+          <rect x="70" y="128" width="56" height="66" fill="#4472C4"/><text x="98" y="166" fill="#fff" font-weight="700">32</text>
+          <rect x="120" y="216" width="56" height="50" fill="#4472C4"/><text x="148" y="246" fill="#fff" font-weight="700">64</text>
+          <rect x="170" y="288" width="56" height="38" fill="#4472C4"/><text x="198" y="312" fill="#fff" font-weight="700">128</text>
+          <rect x="236" y="342" width="68" height="34" fill="#2E2E2E"/><text x="270" y="364" fill="#fff" font-weight="700">256</text>
+          <rect x="314" y="288" width="56" height="38" fill="#ED7D31"/><text x="342" y="312" fill="#fff" font-weight="700">128</text>
+          <rect x="364" y="216" width="56" height="50" fill="#ED7D31"/><text x="392" y="246" fill="#fff" font-weight="700">64</text>
+          <rect x="414" y="128" width="56" height="66" fill="#ED7D31"/><text x="442" y="166" fill="#fff" font-weight="700">32</text>
+          <rect x="464" y="20" width="56" height="86" fill="#ED7D31"/><text x="492" y="68" fill="#fff" font-weight="700">16</text>
+          <g stroke="#4A4A4A" stroke-width="2" fill="none">
+            <path d="M54 108 L84 126" marker-end="url(#ah)"/><path d="M104 196 L134 214" marker-end="url(#ah)"/>
+            <path d="M154 268 L184 286" marker-end="url(#ah)"/><path d="M210 328 L244 340" marker-end="url(#ah)"/>
+            <path d="M296 340 L330 328" marker-end="url(#ah)"/><path d="M356 286 L386 268" marker-end="url(#ah)"/>
+            <path d="M406 214 L436 196" marker-end="url(#ah)"/><path d="M456 126 L486 108" marker-end="url(#ah)"/>
+          </g>
+          <g stroke="#ED7D31" stroke-width="2" stroke-dasharray="6 5" fill="none">
+            <path d="M78 63 L460 63" marker-end="url(#ao)"/><path d="M128 161 L410 161" marker-end="url(#ao)"/>
+            <path d="M178 241 L360 241" marker-end="url(#ao)"/><path d="M228 307 L310 307" marker-end="url(#ao)"/>
+          </g>
+          <text x="48" y="14" fill="#4A4A4A" font-size="12">1×128×128 in</text>
+          <text x="492" y="14" fill="#4A4A4A" font-size="12">1×128×128 mask</text>
+          <text x="270" y="55" fill="#ED7D31" font-size="12">skip connections</text>
+          <text x="98" y="388" fill="#4A4A4A" font-size="12" text-anchor="start">max-pool ↓  ·  transposed conv ↑  ·  numbers = filters</text>
+        </g>
+      </svg>
+      <div class="cap" style="margin-top:2px">Custom U-Net: two 3×3 conv + BN + ReLU per block, dropout 0.05.</div>
+    </div>
+    <div style="font-size:16.5px">
+      <table style="width:100%;border-collapse:collapse" class="tnum">
+        <thead>
+          <tr style="background:#2E2E2E;color:#fff;font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:14px">
+            <th style="text-align:left;padding:8px 10px;font-weight:500"></th>
+            <th style="text-align:left;padding:8px 10px;font-weight:500">Stages 0–1</th>
+            <th style="text-align:left;padding:8px 10px;font-weight:500">Stages 2–3</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #DDD"><td style="padding:7px 10px;color:var(--ink-3)">Model</td><td style="padding:7px 10px">Custom U-Net</td><td style="padding:7px 10px">SMP U-Net</td></tr>
+          <tr style="border-bottom:1px solid #DDD;background:#F6F6F6"><td style="padding:7px 10px;color:var(--ink-3)">Encoder</td><td style="padding:7px 10px">Random init</td><td style="padding:7px 10px">ResNet-18, ImageNet</td></tr>
+          <tr style="border-bottom:1px solid #DDD"><td style="padding:7px 10px;color:var(--ink-3)">Parameters</td><td style="padding:7px 10px"><b>2.16 M</b></td><td style="padding:7px 10px"><b>14.3 M</b> (11.2 M encoder)</td></tr>
+          <tr style="border-bottom:1px solid #DDD;background:#F6F6F6"><td style="padding:7px 10px;color:var(--ink-3)">Input</td><td style="padding:7px 10px">1×128×128</td><td style="padding:7px 10px">1×128×128, batch 8</td></tr>
+          <tr style="border-bottom:1px solid #DDD"><td style="padding:7px 10px;color:var(--ink-3)">Loss</td><td style="padding:7px 10px">BCE (S0) · BCE+Dice (S1)</td><td style="padding:7px 10px">BCE+Dice</td></tr>
+          <tr style="border-bottom:1px solid #DDD;background:#F6F6F6"><td style="padding:7px 10px;color:var(--ink-3);vertical-align:top">Schedule</td><td style="padding:7px 10px;vertical-align:top">S1: AdamW + cosine warm restarts (T₀ 10, ×2)</td><td style="padding:7px 10px">10 epochs encoder frozen (LR 1e-3), then encoder 1e-5 / decoder 1e-4</td></tr>
+        </tbody>
+      </table>
+      <div class="cap" style="margin-top:12px">The 1-channel input reuses the averaged RGB stem weights. EfficientNet-B0 and scSE attention ran out of memory on CPU; ResNet-18 without attention fit.</div>
+    </div>
+  </div>
+  <div class="cite">[1][5]</div>
+</section>
+
+<!-- 11 EXPERIMENT STEPS -->
+<section class="slide" data-title="Experiment steps">
+  <div class="hd"><h2>Experiment steps</h2><div class="bar"></div></div>
+  <div class="bd">
+    <div class="steps">
+      <div class="step"><div class="no">1</div><div class="t">Stage 0 baseline</div><div class="d">BCE, no augmentation, on KAIST and NUANCE</div><code>train_stage0.py --dataset kaist</code></div>
+      <div class="step"><div class="no">2</div><div class="t">Stage 1 recipe</div><div class="d">BCE + Dice, Albumentations, AdamW</div><code>train_stage1.py --dataset nuance</code></div>
+      <div class="step"><div class="no">3</div><div class="t">Stage 2 encoder</div><div class="d">ResNet-18, frozen for 10 epochs, then fine-tuned</div><code>train_stage2.py --no-attention</code></div>
+      <div class="step"><div class="no">4</div><div class="t">Pseudo-label NUANCE</div><div class="d">KAIST Stage 2 relabels 1,806 frames, 99.7% of pixels confident</div><code>refine_masks.py --preview 10</code></div>
+      <div class="step"><div class="no">5</div><div class="t">Retrain on new labels</div><div class="d">Stage 2 on NUANCE with the refined masks</div><code>--annos-dir Annos_refined --ckpt-suffix _refined</code></div>
+      <div class="step"><div class="no">6</div><div class="t">Evaluate</div><div class="d">Ablation table and qualitative grids from the best checkpoints</div><code>evaluate.py --dataset kaist</code></div>
+    </div>
+    <div class="strip-note">
+      <span><b>7</b> training runs</span>
+      <span><b>CPU only</b>, Windows 11, one run at a time to fit in RAM</span>
+      <span>Early stopping: val loss (S0), val IoU (S1–3)</span>
+      <span>Seed 42 · test-set metrics</span>
+    </div>
+  </div>
+</section>
+
+<!-- 12 RESULTS -->
+<section class="slide" data-title="Results">
+  <svg class="hexes" width="300" height="200" viewBox="0 0 300 200" aria-hidden="true" style="top:30px;right:90px">
+    <polygon points="60,8 112,38 112,98 60,128 8,98 8,38" fill="#111"/>
+    <polygon points="170,50 222,80 222,140 170,170 118,140 118,80" fill="none" stroke="#2E2E2E" stroke-width="2"/>
+    <polygon points="258,10 292,30 292,70 258,90 224,70 224,30" fill="none" stroke="#2E2E2E" stroke-width="2"/>
+  </svg>
+  <div class="shape" style="width:700px">
+    <h2>Results</h2>
+    <div class="sub">7 runs · test-set IoU, Dice, recall, precision</div>
+  </div>
+  <div class="tiles">
+    <div class="tile n"><div class="v">0.804</div><div class="l">Best NUANCE IoU<br>Stage 0 (BCE)</div></div>
+    <div class="tile k"><div class="v">0.546</div><div class="l">Best KAIST IoU<br>Stage 0 (BCE)</div></div>
+    <div class="tile n"><div class="v">0.758</div><div class="l">NUANCE IoU<br>Stage 2 (ResNet-18)</div></div>
+    <div class="tile r"><div class="v">0.505</div><div class="l">NUANCE IoU<br>Stage 2, pseudo-labels</div></div>
+  </div>
+</section>
+
+<!-- 13 ABLATION -->
+<section class="slide" data-title="Ablation table">
+  <div class="hd"><h2>Ablation: all seven runs</h2><div class="bar"></div></div>
+  <div class="bd">
+    <img class="fig" src="assets/ablation_table.png" alt="Ablation table of seven runs with IoU, Dice, recall, precision and pixel accuracy" style="width:1152px">
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:40px;margin-top:22px">
+      <div>
+        <div class="bars" style="grid-template-columns:230px 1fr 64px;row-gap:7px">
+          <span class="nm">KAIST · Stage 0</span><div class="trk"><div class="fill f-k" style="width:54.55%"></div></div><span class="val">0.546</span>
+          <span class="nm">KAIST · Stage 1</span><div class="trk"><div class="fill f-k" style="width:50.60%"></div></div><span class="val">0.506</span>
+          <span class="nm">KAIST · Stage 2</span><div class="trk"><div class="fill f-k" style="width:49.50%"></div></div><span class="val">0.495</span>
+          <span class="nm">NUANCE · Stage 0</span><div class="trk"><div class="fill f-n" style="width:80.44%"></div></div><span class="val">0.804</span>
+          <span class="nm">NUANCE · Stage 1</span><div class="trk"><div class="fill f-n" style="width:73.17%"></div></div><span class="val">0.732</span>
+          <span class="nm">NUANCE · Stage 2</span><div class="trk"><div class="fill f-n" style="width:75.79%"></div></div><span class="val">0.758</span>
+          <span class="nm">NUANCE · Stage 2, pseudo</span><div class="trk"><div class="fill f-r" style="width:50.53%"></div></div><span class="val">0.505</span>
+        </div>
+        <div class="legend"><span style="--c:var(--blue)">KAIST</span><span style="--c:var(--orange)">NUANCE (K-means masks)</span><span style="--c:var(--gray-acc)">NUANCE (pseudo-labels)</span><span style="color:var(--ink-3)">IoU, axis 0–1</span></div>
+      </div>
+      <ul class="sq" style="font-size:16.5px">
+        <li>Stage 0 is best on <b>both</b> datasets</li>
+        <li>Stage 2 recovers on NUANCE (+0.026 over Stage 1), not on KAIST</li>
+        <li>Pixel accuracy is highest (0.997) for the run with the lowest IoU</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 PIXEL ACCURACY TRAP -->
+<section class="slide" data-title="Why pixel accuracy misleads">
+  <div class="hd"><h2>Why pixel accuracy misleads</h2><div class="bar"></div></div>
+  <div class="bd">
+    <div class="curve-lbl"><span>Stage 0 training · KAIST</span><em>validation curves</em></div>
+    <img class="fig" src="assets/stage0_kaist_curves.png" alt="Stage 0 KAIST curves: BCE loss falls smoothly; IoU and Dice stay at zero until about epoch 12, then rise to 0.54 and 0.70; pixel accuracy is near 0.99 from epoch 1" style="width:1152px">
+    <div class="notes3">
+      <div class="note"><span class="nh">Loss</span>BCE falls smoothly from the first epoch. Nothing here signals a problem.</div>
+      <div class="note alert"><span class="nh">IoU &amp; Dice</span>Both stay at <b>0.00 until about epoch 12</b>, because the model predicts no foreground. They then climb to 0.54 / 0.70.</div>
+      <div class="note alert"><span class="nh">Pixel accuracy</span>It reads <b>≈ 0.99 from epoch 1</b>, during the collapse. That is the trap in the 2020 metric.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 STAGE 2 CURVES -->
+<section class="slide" data-title="Stage 2 fine-tuning">
+  <div class="hd"><h2>Stage 2: two-phase fine-tuning</h2><div class="bar"></div></div>
+  <div class="bd">
+    <div class="curve-lbl"><span>NUANCE · ResNet-18</span><em>best epoch 62 · IoU 0.758</em></div>
+    <img class="fig" src="assets/stage2_nuance_curves.png" alt="Stage 2 NUANCE curves across 77 epochs: loss falls, IoU rises to about 0.77 on validation, learning rate shows restarts at epochs 10, 30 and 70" style="width:1152px">
+    <div class="curve-lbl" style="margin-top:10px"><span>KAIST · ResNet-18</span><em>best epoch 23 · IoU 0.495</em></div>
+    <img class="fig" src="assets/stage2_kaist_curves.png" alt="Stage 2 KAIST training curves with the same four panels" style="width:1152px">
+    <div class="cap" style="font-size:14.5px">Blue band = Phase 1 (encoder frozen, 10 epochs). Green = Phase 2 (all layers, encoder LR 10× lower). The LR panel shows cosine warm restarts at epochs 10, 30 and 70 (NUANCE); KAIST stopped early at epoch 38. The stored plot titles say "EfficientNet-B0 / 256×256"; the runs used ResNet-18 at 128×128.</div>
+  </div>
+</section>
+
+<!-- 16 KAIST METRICS -->
+<section class="slide" data-title="Metrics by stage: KAIST">
+  <div class="hd"><h2>Metrics by stage: KAIST test set</h2><div class="bar"></div></div>
+  <div class="mchart">
+    <svg viewBox="0 0 780 440" width="780" height="440" role="img" aria-label="Grouped bars for KAIST. IoU: Stage 0 0.546, Stage 1 0.506, Stage 2 0.495. Dice: 0.706, 0.672, 0.662. Recall: 0.714, 0.742, 0.725. Precision: 0.698, 0.614, 0.610.">
+      <g font-family="Lato, Arial, sans-serif" font-size="13" fill="#7A7A7A" text-anchor="end">
+        <line x1="66" x2="770" y1="400" y2="400" stroke="#4A4A4A"/><text x="58" y="404">0</text>
+        <line x1="66" x2="770" y1="310" y2="310" stroke="#E2E2E2"/><text x="58" y="314">0.25</text>
+        <line x1="66" x2="770" y1="220" y2="220" stroke="#E2E2E2"/><text x="58" y="224">0.50</text>
+        <line x1="66" x2="770" y1="130" y2="130" stroke="#E2E2E2"/><text x="58" y="134">0.75</text>
+        <line x1="66" x2="770" y1="40" y2="40" stroke="#E2E2E2"/><text x="58" y="44">1.00</text>
+      </g>
+      <g>
+        <rect x="80" y="203.6" width="44" height="196.4" fill="#4472C4"/><rect x="128" y="217.8" width="44" height="182.2" fill="#A5A5A5"/><rect x="176" y="221.8" width="44" height="178.2" fill="#ED7D31"/>
+        <rect x="260" y="145.9" width="44" height="254.1" fill="#4472C4"/><rect x="308" y="158.1" width="44" height="241.9" fill="#A5A5A5"/><rect x="356" y="161.6" width="44" height="238.4" fill="#ED7D31"/>
+        <rect x="440" y="142.9" width="44" height="257.1" fill="#4472C4"/><rect x="488" y="132.9" width="44" height="267.1" fill="#A5A5A5"/><rect x="536" y="139.0" width="44" height="261.0" fill="#ED7D31"/>
+        <rect x="620" y="148.8" width="44" height="251.2" fill="#4472C4"/><rect x="668" y="178.9" width="44" height="221.1" fill="#A5A5A5"/><rect x="716" y="180.6" width="44" height="219.4" fill="#ED7D31"/>
+      </g>
+      <g font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E1E1E" text-anchor="middle">
+        <text x="102" y="197">.546</text><text x="150" y="211">.506</text><text x="198" y="215">.495</text>
+        <text x="282" y="139">.706</text><text x="330" y="152">.672</text><text x="378" y="155">.662</text>
+        <text x="462" y="136">.714</text><text x="510" y="126">.742</text><text x="558" y="133">.725</text>
+        <text x="642" y="142">.698</text><text x="690" y="172">.614</text><text x="738" y="174">.610</text>
+      </g>
+      <g font-family="Oswald, 'Arial Narrow', sans-serif" font-size="16" fill="#4A4A4A" text-anchor="middle" letter-spacing="1">
+        <text x="150" y="426">IOU</text><text x="330" y="426">DICE</text><text x="510" y="426">RECALL</text><text x="690" y="426">PRECISION</text>
+      </g>
+    </svg>
+    <div class="legend" style="margin-left:66px"><span style="--c:var(--blue)">Stage 0 · BCE</span><span style="--c:var(--gray-acc)">Stage 1 · BCE+Dice</span><span style="--c:var(--orange)">Stage 2 · ResNet-18</span></div>
+  </div>
+  <div class="mnotes">
+    <div class="qn"><b class="h">Trade-off</b>BCE + Dice raised recall (0.714 → 0.742) but cut precision (0.698 → 0.614): more pixels flagged, more of them wrong.</div>
+    <div class="qn"><b class="h">Encoder</b>The pretrained ResNet-18 did not win precision back (0.610).</div>
+    <div class="qn"><b class="h">Net effect</b>IoU falls from 0.546 to 0.495 across the stages.</div>
+  </div>
+</section>
+
+<!-- 17 NUANCE METRICS -->
+<section class="slide" data-title="Metrics by stage: NUANCE">
+  <div class="hd"><h2>Metrics by stage: NUANCE test set</h2><div class="bar"></div></div>
+  <div class="mchart">
+    <svg viewBox="0 0 780 440" width="780" height="440" role="img" aria-label="Grouped bars for NUANCE. IoU: Stage 0 0.804, Stage 1 0.732, Stage 2 0.758. Dice: 0.892, 0.845, 0.862. Recall: 0.880, 0.852, 0.853. Precision: 0.904, 0.838, 0.872.">
+      <g font-family="Lato, Arial, sans-serif" font-size="13" fill="#7A7A7A" text-anchor="end">
+        <line x1="66" x2="770" y1="400" y2="400" stroke="#4A4A4A"/><text x="58" y="404">0</text>
+        <line x1="66" x2="770" y1="310" y2="310" stroke="#E2E2E2"/><text x="58" y="314">0.25</text>
+        <line x1="66" x2="770" y1="220" y2="220" stroke="#E2E2E2"/><text x="58" y="224">0.50</text>
+        <line x1="66" x2="770" y1="130" y2="130" stroke="#E2E2E2"/><text x="58" y="134">0.75</text>
+        <line x1="66" x2="770" y1="40" y2="40" stroke="#E2E2E2"/><text x="58" y="44">1.00</text>
+      </g>
+      <g>
+        <rect x="80" y="110.4" width="44" height="289.6" fill="#4472C4"/><rect x="128" y="136.6" width="44" height="263.4" fill="#A5A5A5"/><rect x="176" y="127.2" width="44" height="272.8" fill="#ED7D31"/>
+        <rect x="260" y="79.0" width="44" height="321.0" fill="#4472C4"/><rect x="308" y="95.8" width="44" height="304.2" fill="#A5A5A5"/><rect x="356" y="89.6" width="44" height="310.4" fill="#ED7D31"/>
+        <rect x="440" y="83.2" width="44" height="316.8" fill="#4472C4"/><rect x="488" y="93.3" width="44" height="306.7" fill="#A5A5A5"/><rect x="536" y="93.0" width="44" height="307.0" fill="#ED7D31"/>
+        <rect x="620" y="74.7" width="44" height="325.3" fill="#4472C4"/><rect x="668" y="98.2" width="44" height="301.8" fill="#A5A5A5"/><rect x="716" y="86.1" width="44" height="313.9" fill="#ED7D31"/>
+      </g>
+      <g font-family="Lato, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E1E1E" text-anchor="middle">
+        <text x="102" y="104">.804</text><text x="150" y="130">.732</text><text x="198" y="121">.758</text>
+        <text x="282" y="73">.892</text><text x="330" y="89">.845</text><text x="378" y="83">.862</text>
+        <text x="462" y="77">.880</text><text x="510" y="87">.852</text><text x="558" y="87">.853</text>
+        <text x="642" y="68">.904</text><text x="690" y="92">.838</text><text x="738" y="80">.872</text>
+      </g>
+      <g font-family="Oswald, 'Arial Narrow', sans-serif" font-size="16" fill="#4A4A4A" text-anchor="middle" letter-spacing="1">
+        <text x="150" y="426">IOU</text><text x="330" y="426">DICE</text><text x="510" y="426">RECALL</text><text x="690" y="426">PRECISION</text>
+      </g>
+    </svg>
+    <div class="legend" style="margin-left:66px"><span style="--c:var(--blue)">Stage 0 · BCE</span><span style="--c:var(--gray-acc)">Stage 1 · BCE+Dice</span><span style="--c:var(--orange)">Stage 2 · ResNet-18</span></div>
+  </div>
+  <div class="mnotes">
+    <div class="qn"><b class="h">Leader</b>Stage 0 is best on every metric.</div>
+    <div class="qn"><b class="h">Encoder</b>Stage 2 wins back precision over Stage 1 (0.838 → 0.872); recall stays near 0.85.</div>
+    <div class="qn"><b class="h">Caveat</b>These scores measure agreement with K-means masks that mark everything warm (17.9% of pixels), not true object accuracy.</div>
+  </div>
+</section>
+
+<!-- 18 PSEUDO-LABEL FAILURE -->
+<section class="slide" data-title="Pseudo-labels did not transfer">
+  <div class="hd"><h2>Pseudo-labels did not transfer</h2><div class="bar"></div></div>
+  <div class="bd">
+    <div style="font-size:18px;margin-bottom:14px">The KAIST-trained model barely fires on NUANCE frames (a different camera and different scenes), so its pseudo-labels are nearly empty.</div>
+    <div class="ntiles">
+      <div class="tile r"><div class="v">0.49%</div><div class="l">pixels marked foreground<br>(K-means: 17.9%)</div></div>
+      <div class="tile r"><div class="v">18.8%</div><div class="l">frames with no<br>foreground at all</div></div>
+      <div class="tile k"><div class="v">99.5%</div><div class="l">pixel accuracy of an<br>all-empty prediction</div></div>
+      <div class="tile n"><div class="v">0.9969</div><div class="l">retrained model's pixel<br>accuracy, at IoU 0.505</div></div>
+    </div>
+    <div class="curve-lbl" style="margin-top:20px"><span>Stage 2 retrained on pseudo-labels · NUANCE</span><em>IoU 0.505 · pixel acc. 0.997</em></div>
+    <img class="fig" src="assets/stage2_nuance_refined_curves.png" alt="Stage 2 training on refined labels: IoU plateaus near 0.5 while pixel accuracy is flat at about 0.99 from epoch 0" style="width:1152px">
+  </div>
+</section>
+
+<!-- 19 CONCLUSION -->
+<section class="slide" data-title="Conclusion">
+  <div class="c-band on-dark">
+    <div class="ct"><h2>Conclusion</h2><div class="bar"></div></div>
+    <div class="vrule"></div>
+    <div class="cb">
+      <ul class="sq">
+        <li>Report IoU and Dice. Pixel accuracy read 0.99 while the model found nothing.</li>
+        <li>The simplest model (Stage 0) scored best: IoU 0.546 on KAIST and 0.804 on NUANCE</li>
+        <li>NUANCE is limited by its labels: K-means masks reward segmenting heat, not objects</li>
+        <li>KAIST pseudo-labels did not carry over to NUANCE's camera without domain adaptation</li>
+      </ul>
+    </div>
+  </div>
+  <div class="c-imgs">
+    <div class="curve-lbl"><span>Stage 0 · KAIST validation</span><em>IoU 0 for 12 epochs · pixel accuracy 0.99 throughout</em></div>
+    <img class="fig" src="assets/kaist_s0_iou_acc.png" alt="IoU and Dice near zero for the first 12 epochs, while the pixel accuracy line sits near 0.99 from epoch 1" style="width:760px">
+  </div>
+</section>
+
+<!-- 20 WHAT'S NEXT -->
+<section class="slide sec-lt" data-title="What's next">
+  <div class="sec-title"><h2>What's<br>next</h2><div class="bar"></div></div>
+  <div class="vrule"></div>
+  <div class="sec-body">
+    <ul class="sq" style="font-size:19.5px">
+      <li><b>Better NUANCE labels:</b> SAM2 masks prompted with boxes taken from the K-means blobs</li>
+      <li><b>More thermal data:</b> pre-train on FLIR's annotated ADAS thermal dataset</li>
+      <li><b>Resolution:</b> test 256×256 on a GPU, then retry EfficientNet-B0 with scSE attention</li>
+      <li><b>Domain adaptation</b> before pseudo-labeling: histogram matching first, then DANN</li>
+      <li><b>Beyond binary:</b> SegFormer baseline and pedestrian / vehicle / road classes</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 21 REFERENCES -->
+<section class="slide" data-title="References">
+  <div class="hd"><h2>References</h2><div class="bar"></div></div>
+  <div class="bd">
+    <ol class="refs">
+      <li>Ronneberger, Fischer &amp; Brox (2015). <em>U-Net: Convolutional Networks for Biomedical Image Segmentation.</em> MICCAI. arXiv:1505.04597</li>
+      <li>Ghose et al. (2019). <em>Pedestrian Detection in Thermal Images Using Saliency Maps.</em> CVPR Workshops.</li>
+      <li>Hwang, Park, Kim, Choi &amp; Kweon (2015). <em>Multispectral Pedestrian Detection: Benchmark Dataset and Baseline.</em> CVPR.</li>
+      <li>Liu, Zhang, Wang &amp; Metaxas (2016). <em>Multispectral Deep Neural Networks for Pedestrian Detection.</em> arXiv:1611.02644</li>
+      <li>Iakubovskii, P. <em>Segmentation Models PyTorch</em> (v0.6.0). github.com/qubvel/segmentation_models.pytorch</li>
+      <li>Buslaev et al. (2020). <em>Albumentations: Fast and Flexible Image Augmentations.</em> Information 11(2).</li>
+      <li>NUANCE autonomous car dataset, Northeastern University (FLIR Boson, Boston).</li>
+      <li>He, Zhang, Ren &amp; Sun (2016). <em>Deep Residual Learning for Image Recognition.</em> CVPR.</li>
+      <li>OpenCV thresholding tutorial: docs.opencv.org/3.4/db/d8e/tutorial_threshold.html</li>
+    </ol>
+  </div>
+</section>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="rotate">Turn your phone sideways for larger slides</div>
+  <div class="controls">
+    <a class="btn back" href="../../">← Portfolio</a>
+    <button class="btn" id="prev" aria-label="Previous slide">&#8592;</button>
+    <div class="now" id="now"></div>
+    <span class="hint">← → keys</span>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var W = 1280, H = 720;
+  var stage = document.getElementById('stage');
+  var frame = document.getElementById('frame');
+  var viewport = document.getElementById('viewport');
+  var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide'));
+  var total = slides.length, cur = 0;
+
+  slides.forEach(function (s, i) {
+    var pg = document.createElement('div');
+    pg.className = 'pg';
+    pg.textContent = (i + 1) + ' / ' + total;
+    s.appendChild(pg);
+  });
+
+  function fit() {
+    var r = viewport.getBoundingClientRect();
+    var cs = getComputedStyle(viewport);
+    var aw = r.width, ah = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var s = Math.max(0.1, Math.min(aw / W, ah / H));
+    frame.style.width = (W * s) + 'px';
+    frame.style.height = (H * s) + 'px';
+    stage.style.transform = 'scale(' + s + ')';
+  }
+
+  function show(i, fromHash) {
+    i = Math.max(0, Math.min(total - 1, i));
+    slides[cur].classList.remove('on');
+    cur = i;
+    slides[cur].classList.add('on');
+    document.getElementById('count').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('now').textContent = slides[cur].dataset.title;
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('next').disabled = cur === total - 1;
+    if (!fromHash) {
+      try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {}
+    }
+  }
+
+  function fromHash() {
+    var m = /^#slide-(\d+)$/.exec(location.hash || '');
+    return m ? parseInt(m[1], 10) - 1 : 0;
+  }
+
+  document.getElementById('prev').addEventListener('click', function () { show(cur - 1); });
+  document.getElementById('next').addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) > -1) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowLeft', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(total - 1);
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  });
+  window.addEventListener('hashchange', function () { show(fromHash(), true); });
+  window.addEventListener('resize', fit);
+
+  fit();
+  show(fromHash(), true);
+})();
+</script>
+</body>
+</html>

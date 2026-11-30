@@ -11,7 +11,8 @@ It's a static HTML site (no build step) based on the *Future Imperfect* template
 |---|---|
 | `index.html` | The whole site: project cards and the sidebar |
 | `Vipul-Suresh-Resume.pdf` | Resume linked from the nav bar |
-| `images/` | Project images (lowercase, no spaces) |
+| `images/` | Project images (lowercase, no spaces), plus `favicon.png` and `apple-touch-icon.png` |
+| `projects/thermal-segmentation/` | Thermal segmentation revival slides (self-contained page + `assets/`) |
 | `assets/css/main.css` | Compiled styles (edit `assets/sass/` and recompile, or edit this directly) |
 | `svip.github.io/` | Redirect from the old address (vipulvs91.github.io/svip.github.io/) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are, without Jekyll |
