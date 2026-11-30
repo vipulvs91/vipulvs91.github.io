@@ -315,18 +315,19 @@ code { font-family: var(--mono); font-size: .82em; }
   <div class="vrule"></div>
   <div class="sec-body">
     <ul class="sq" style="font-size:19px">
-      <li><b>The metric hid failure.</b> The 2020 notebook logged 78.47% pixel accuracy on NUANCE. An all-empty mask scores ≈82% there, and 99% on KAIST.</li>
+      <li><b>The metric couldn't see failure.</b> The 2020 notebook's pixel accuracy sat at 78.4–78.7% for all 43 epochs while its loss kept falling. On KAIST, an empty mask scores 99%.</li>
       <li><b>The loss rewarded predicting nothing at first.</b> Plain BCE on KAIST predicted no foreground for 12 epochs.</li>
       <li><b>NUANCE labels are heuristic.</b> Its masks come from intensity thresholds, not people drawing outlines.</li>
     </ul>
     <div style="background:#fff;padding:18px 22px;margin-top:8px">
-      <div class="label" style="margin-bottom:10px">Pixel accuracy · higher is "better"</div>
-      <div class="bars" style="grid-template-columns:250px 1fr 64px">
-        <span class="nm">NUANCE · 2020 U-Net</span><div class="trk"><div class="fill f-n" style="width:78.47%"></div></div><span class="val">78.5%</span>
-        <span class="nm">NUANCE · predict nothing</span><div class="trk"><div class="fill f-d" style="width:82.1%"></div></div><span class="val">82.1%</span>
-        <span class="nm">KAIST · predict nothing</span><div class="trk"><div class="fill f-d" style="width:99.0%"></div></div><span class="val">99.0%</span>
+      <div class="label" style="margin-bottom:10px">Stage 0 on KAIST · same model, same data</div>
+      <div class="bars" style="grid-template-columns:250px 1fr 64px;row-gap:7px">
+        <span class="nm">Epochs 1–11 · pixel accuracy</span><div class="trk"><div class="fill f-d" style="width:99%"></div></div><span class="val">0.99</span>
+        <span class="nm">Epochs 1–11 · IoU</span><div class="trk"><div class="fill f-n" style="width:0%"></div></div><span class="val">0.00</span>
+        <span class="nm">Final · pixel accuracy</span><div class="trk"><div class="fill f-d" style="width:99.36%"></div></div><span class="val">0.994</span>
+        <span class="nm">Final · IoU</span><div class="trk"><div class="fill f-n" style="width:54.55%"></div></div><span class="val">0.546</span>
       </div>
-      <div class="cap">"Predict nothing" scores use the measured foreground share: 17.9% of NUANCE pixels (masks rebuilt with the 2020 recipe) and 0.99% of KAIST pixels.</div>
+      <div class="cap">Epochs 1–11 from the validation curves; final values on the test set. Pixel accuracy barely moves while IoU goes from 0 to 0.55.</div>
     </div>
   </div>
 </section>
