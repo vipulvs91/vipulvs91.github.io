@@ -3424,19 +3424,21 @@ input, select, textarea {
 		margin: 0 0 2em 0;
 		overflow: hidden;
 		position: relative;
-		width: 7em;
+		width: 8em;
 	}
 
 		#intro .logo img {
 			display: block;
-			width: 7em;
-			height: 7em;
+			width: 8em;
+			height: 8em;
 			object-fit: cover;
 		}
 
 	#intro header h2 {
 		font-size: 2em;
 		font-weight: 900;
+		letter-spacing: 0.2em;
+		white-space: nowrap;
 	}
 
 	#intro header p {
