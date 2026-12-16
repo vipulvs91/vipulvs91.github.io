@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agentic Product Development Lifecycle | Vipul V Suresh</title>
+<meta name="description" content="A program management playbook for AI-era product development: 12 stages, five human decision gates, one traceability spine, and standing instructions for Claude.">
+<link rel="canonical" href="https://vipulvs91.github.io/projects/agentic-pdl/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Vipul V Suresh | Portfolio">
+<meta property="og:title" content="Agentic Product Development Lifecycle">
+<meta property="og:description" content="12 stages, five human gates and one traceability spine, with AI agents doing more of the work at every stage.">
+<meta property="og:url" content="https://vipulvs91.github.io/projects/agentic-pdl/">
+<meta property="og:image" content="https://vipulvs91.github.io/images/agentic-pdl.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../images/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root { --ink:#16302B; --paper:#F7F5F0; --mist:#E6ECE8; --teal:#2A7163; --amber:#9C5220; --body:#44524E; --soft:#BFD3CC; --chrome:#0F211D; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; background:var(--chrome); font-family:'Public Sans', Helvetica, Arial, sans-serif; color:var(--body); }
+.stage { position:fixed; inset:0 0 56px 0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.slide { position:absolute; width:1280px; height:720px; background:var(--paper); padding:64px 80px; display:none; flex-direction:column; transform-origin:center center; }
+.slide.on { display:flex; }
+.slide.dark { background:var(--ink); color:var(--soft); }
+.slide.dark h1, .slide.dark h2 { color:#fff; }
+.kicker { font-size:15px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); margin-bottom:14px; }
+.dark .kicker { color:#8CCBB9; }
+.dark .card { color:var(--body); }
+h1 { font-family:'EB Garamond', Georgia, serif; font-weight:600; font-size:64px; line-height:1.05; color:var(--ink); }
+h2 { font-family:'EB Garamond', Georgia, serif; font-weight:600; font-size:44px; line-height:1.1; color:var(--ink); margin-bottom:28px; }
+p.lead { font-size:24px; line-height:1.45; max-width:980px; margin-top:22px; }
+.grid { display:grid; gap:20px; }
+.g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); } .g5 { grid-template-columns:repeat(5,1fr); }
+.card { background:#fff; border:1px solid var(--mist); border-radius:10px; padding:20px 22px; }
+.card h3 { font-size:19px; color:var(--ink); margin-bottom:8px; }
+.card p, .card li { font-size:16px; line-height:1.45; }
+.num { font-family:'EB Garamond', Georgia, serif; font-size:30px; color:var(--teal); font-weight:600; }
+ol.rules { list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:14px 40px; counter-reset:r; }
+ol.rules li { counter-increment:r; font-size:18px; line-height:1.4; padding-left:44px; position:relative; }
+ol.rules li::before { content:counter(r); position:absolute; left:0; top:-4px; font-family:'EB Garamond', Georgia, serif; font-size:28px; color:var(--teal); font-weight:600; }
+ol.rules b { color:var(--ink); }
+table { border-collapse:collapse; width:100%; font-size:16px; }
+th { text-align:left; color:var(--ink); font-size:14px; letter-spacing:.06em; text-transform:uppercase; padding:8px 12px; border-bottom:2px solid var(--ink); }
+td { padding:9px 12px; border-bottom:1px solid var(--mist); vertical-align:top; line-height:1.35; }
+td:first-child { font-weight:700; color:var(--ink); white-space:nowrap; }
+.chain { display:flex; align-items:stretch; gap:10px; margin-top:6px; }
+.chain .step { flex:1; background:#fff; border:1px solid var(--mist); border-top:4px solid var(--teal); border-radius:8px; padding:16px; }
+.chain .step b { display:block; font-size:22px; color:var(--ink); }
+.chain .step span { font-size:15px; line-height:1.35; display:block; margin-top:6px; }
+.chain .arrow { align-self:center; color:var(--teal); font-size:26px; }
+.ft { margin-top:auto; font-size:15px; color:#7A8783; }
+.dark .ft { color:#8FA59E; }
+.diagram { display:flex; gap:40px; align-items:center; margin-top:8px; }
+.diagram img { width:760px; height:auto; background:var(--paper); }
+.controls { position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:center; gap:16px; color:#D8E3DF; font-size:14px; }
+.controls button { background:none; border:1px solid #3C5550; color:#D8E3DF; border-radius:6px; padding:6px 14px; font:inherit; cursor:pointer; }
+.controls a { color:#8CCBB9; position:absolute; left:20px; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<section class="slide dark">
+  <div class="kicker">Program management playbook</div>
+  <div class="diagram">
+    <div style="width:420px;flex:none">
+      <h1 style="font-size:54px">The agentic product development lifecycle</h1>
+      <p class="lead" style="font-size:21px">Twelve stages, five human gates and one traceability spine. AI agents take on more of the work at every stage; people keep the decisions.</p>
+    </div>
+    <img src="assets/lifecycle.svg" alt="Lifecycle diagram: idea, scope and prioritize lead into a repeating build loop (discover and design, milestones, work breakdown, initiation, execution), then go-live, maintain and closeout, with gates G0 to G4" style="width:640px;flex:none;border-radius:10px;padding:12px">
+  </div>
+  <div class="ft">Vipul V Suresh · December 2026</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Why</div>
+  <h2>AI changes who does the work inside each stage, not the need for stages and gates</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><h3>Assistant</h3><p>AI drafts documents, summarises threads, writes status. The program lead still runs every process by hand.</p></div>
+    <div class="card"><div class="num">2</div><h3>Agents per stage</h3><p>Agents with tool access triage intake, score the backlog, keep the traceability matrix, generate tests and draft gate packs.</p></div>
+    <div class="card"><div class="num">3</div><h3>Agentic lifecycle</h3><p>Agents run whole build loops inside guardrails and hand over at each gate with evidence. People set objectives and decide.</p></div>
+  </div>
+  <p class="lead">The program lead's job moves from coordinating and reporting to designing the system: which agents do what, with what autonomy, checked by which evals, and where humans decide.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">The method</div>
+  <h2>Ten rules hold at every stage, whoever or whatever does the work</h2>
+  <ol class="rules">
+    <li><b>One traceability spine.</b> Objective to key result to requirement to work to test to gate.</li>
+    <li><b>Outcomes before output.</b> A milestone counts only when an objective moves.</li>
+    <li><b>Label every assumption</b> with its basis and confidence until it is accepted.</li>
+    <li><b>Evidence over assertion.</b> Done means verified, and say what was not.</li>
+    <li><b>Gates are decisions,</b> with written criteria and one named decider.</li>
+    <li><b>Humans decide; agents draft and check.</b></li>
+    <li><b>Small batches, fast loops.</b> Each use case goes round the build loop again.</li>
+    <li><b>Risks are managed weekly,</b> each with an owner, trigger and response.</li>
+    <li><b>Change is controlled,</b> traced through the spine to date, cost and key results.</li>
+    <li><b>Close the loop.</b> Key results scored against targets; lessons feed the next idea.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Traceability</div>
+  <h2>Every piece of work traces to an objective and to the evidence that it is done</h2>
+  <div class="chain">
+    <div class="step"><b>OBJ</b><span>Objective: where we want to go</span></div><div class="arrow">→</div>
+    <div class="step"><b>KR</b><span>Key result: baseline, target, date</span></div><div class="arrow">→</div>
+    <div class="step"><b>REQ</b><span>Requirement that serves it</span></div><div class="arrow">→</div>
+    <div class="step"><b>WBS</b><span>Work package with owner and effort</span></div><div class="arrow">→</div>
+    <div class="step"><b>VER</b><span>Test, eval or acceptance criterion</span></div><div class="arrow">→</div>
+    <div class="step"><b>Gate</b><span>Decision that accepts the evidence</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><h3>Matrix rules, checked at every gate</h3><ul style="padding-left:18px"><li>Every objective has 2 to 4 key results and a guardrail</li><li>Every key result has a spec, an owner and a baseline</li><li>Every requirement names the key result it moves, and has work, a test and a gate</li><li>Orphan work is cut or justified</li></ul></div>
+    <div class="card"><h3>Risks and changes ride the same spine</h3><ul style="padding-left:18px"><li>Each risk names the IDs it threatens</li><li>Each change request lists every ID it touches and its effect on date, cost and key results</li><li>An agent can check all of this automatically</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Autonomy</div>
+  <h2>Every agent gets an explicit autonomy level; gate decisions never go above L2</h2>
+  <table>
+    <tr><th>Level</th><th>The agent</th><th>The human</th></tr>
+    <tr><td>L0 Manual</td><td>Does nothing</td><td>Does the work</td></tr>
+    <tr><td>L1 Assist</td><td>Drafts and suggests</td><td>Does the work, using the drafts</td></tr>
+    <tr><td>L2 Delegate with review</td><td>Does the task end to end</td><td>Approves each output before it is used</td></tr>
+    <tr><td>L3 Supervised autonomy</td><td>Acts within a written policy and logs every action</td><td>Samples outputs, reviews exceptions, approves gates</td></tr>
+    <tr><td>L4 Exceptions only</td><td>Runs the loop, escalates when a rule fires</td><td>Sets the rules, audits periodically</td></tr>
+  </table>
+  <p class="lead" style="font-size:19px">Each agent also gets a charter: purpose, tools and data it can touch, owner, the evals it must pass, a cost budget and a kill switch.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">The role</div>
+  <h2>The program lead becomes the designer of a mixed team of people and agents</h2>
+  <table>
+    <tr><th>From</th><th>To</th></tr>
+    <tr><td>Chasing updates and writing status</td><td>Designing signals that report themselves, and acting on them</td></tr>
+    <tr><td>Keeping the plan in spreadsheets</td><td>Owning the traceability spine that agents keep current</td></tr>
+    <tr><td>Running every meeting</td><td>Running gates and decisions</td></tr>
+    <tr><td>Managing people's tasks</td><td>Managing people and agents: scope, autonomy, evals, cost</td></tr>
+    <tr><td>Reporting risk</td><td>Engineering risk out: guardrails, shadow mode, staged rollout</td></tr>
+    <tr><td>Measuring output</td><td>Measuring outcomes and cycle time per loop</td></tr>
+  </table>
+</section>
+
+<section class="slide dark">
+  <div class="kicker">Use it</div>
+  <h2>The playbook ships as standing instructions for Claude</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Claude Projects</h3><p>Paste <code>standing-instructions.md</code> into a project's instructions.</p></div>
+    <div class="card"><h3>Claude Code</h3><p>Save it as <code>CLAUDE.md</code>, or install the <code>agentic-pdl</code> skill so it loads for any planning work.</p></div>
+    <div class="card"><h3>Teams</h3><p>Share the playbook and copy the templates: roadmap, stakeholder deck, gate review, weekly status, RAID, RACI.</p></div>
+  </div>
+  <p class="lead">First tried on Undertone, an on-device journaling app: a 28-package work breakdown, five gates and a 14-slide stakeholder deck, all traced to six objectives.</p>
+  <div class="ft">github.com/vipulvs91/agentic-pdl</div>
+</section>
+
+</div>
+<div class="controls"><a href="../../">← Portfolio</a><button id="prev" aria-label="Previous slide">‹</button><span class="pg" id="pg">1 / 7</span><button id="next" aria-label="Next slide">›</button></div>
+<script>
+(function () {
+  var slides = document.querySelectorAll('.slide'), cur = 0, pg = document.getElementById('pg');
+  function fit() {
+    var st = document.getElementById('stage'), s = Math.min(st.clientWidth / 1280, st.clientHeight / 720);
+    slides.forEach(function (el) { el.style.transform = 'scale(' + s + ')'; });
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (el, k) { el.classList.toggle('on', k === cur); });
+    pg.textContent = (cur + 1) + ' / ' + slides.length;
+    try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {}
+  }
+  var m = /^#slide-(\d+)$/.exec(location.hash || '');
+  show(m ? parseInt(m[1], 10) - 1 : 0); fit();
+  window.addEventListener('resize', fit);
+  document.getElementById('prev').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { show(cur + 1); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') show(cur + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(cur - 1);
+  });
+})();
+</script>
+</body>
+</html>
