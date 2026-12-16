@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 22 760 510" role="img" aria-label="Agentic product development lifecycle: 12 stages, a repeating build loop, five human gates" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="13">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7C8B86"/></marker></defs>
+<path d="M32.0 31.0l9 9l-9 9l-9 -9z" fill="#2A7163" fill-opacity="0.2" stroke="#2A7163" stroke-width="2"/><text x="50" y="44" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="start">Gate, a human decides: G0 Intake, G1 Commit, G2 Plan baseline, G3 Launch readiness, G4 Closeout</text>
+<path d="M50 180H119" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M131 180H170" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M190 180H234" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M246 180H290" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M310 180H372" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M388 180H450" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M470 180H519" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M531 180H604" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M616 180H684" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M696 180H718" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M389.6 180.4A110 110 0 0 1 456.4 210.9" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M471.2 228.5A110 110 0 0 1 486.7 316.6" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M478.9 338.2A110 110 0 0 1 391.5 399.4" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M368.5 399.4A110 110 0 0 1 344.2 394.0" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M323.3 384.3A110 110 0 0 1 281.1 338.2" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M273.3 316.6A110 110 0 0 1 288.8 228.5" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<path d="M303.6 210.9A110 110 0 0 1 370.4 180.4" stroke="#7C8B86" stroke-width="1.25" fill="none" marker-end="url(#ar)"/>
+<circle cx="44" cy="180" r="5" fill="#7C8B86"/>
+<circle cx="125" cy="180" r="5" fill="#7C8B86"/>
+<circle cx="240" cy="180" r="5" fill="#7C8B86"/>
+<circle cx="525" cy="180" r="5" fill="#7C8B86"/>
+<circle cx="610" cy="180" r="5" fill="#7C8B86"/>
+<circle cx="690" cy="180" r="5" fill="#7C8B86"/>
+<path d="M180.0 171.0l9 9l-9 9l-9 -9z" fill="#2A7163" fill-opacity="0.2" stroke="#2A7163" stroke-width="2"/><text x="180" y="206" font-size="11.5" font-weight="600" fill="#16302B" text-anchor="middle">G0</text>
+<path d="M300.0 171.0l9 9l-9 9l-9 -9z" fill="#2A7163" fill-opacity="0.2" stroke="#2A7163" stroke-width="2"/><text x="300" y="206" font-size="11.5" font-weight="600" fill="#16302B" text-anchor="middle">G1</text>
+<path d="M460.0 171.0l9 9l-9 9l-9 -9z" fill="#2A7163" fill-opacity="0.2" stroke="#2A7163" stroke-width="2"/><text x="460" y="206" font-size="11.5" font-weight="600" fill="#16302B" text-anchor="middle">G3</text>
+<path d="M728.0 171.0l9 9l-9 9l-9 -9z" fill="#2A7163" fill-opacity="0.2" stroke="#2A7163" stroke-width="2"/><text x="716" y="206" font-size="11.5" font-weight="600" fill="#16302B" text-anchor="end">G4</text>
+<circle cx="380" cy="180" r="7" fill="#2A7163"/>
+<text x="44" y="160" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">1 Idea</text>
+<text x="125" y="144" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">2 Scope and</text><text x="125" y="160" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">clarify</text>
+<text x="240" y="160" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">3 Prioritize</text>
+<text x="525" y="144" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">10 Go-live</text><text x="525" y="160" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">and rollout</text>
+<text x="610" y="160" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">11 Maintain</text><text x="690" y="160" font-size="12.5" font-weight="600" fill="#16302B" text-anchor="middle">12 Closeout</text>
+<text x="380" y="278" font-size="16" font-weight="600" fill="#16302B" text-anchor="middle">The build loop</text>
+<text x="380" y="298" font-size="12" font-weight="400" fill="#5A6763" text-anchor="middle">Stages 4 to 8 repeat</text>
+<text x="380" y="314" font-size="12" font-weight="400" fill="#5A6763" text-anchor="middle">for each new use case</text>
+<text x="380" y="330" font-size="12" font-weight="400" fill="#5A6763" text-anchor="middle">on the same platform</text>
+<circle cx="464.3" cy="219.3" r="6" fill="#F7F5F0" stroke="#7C8B86" stroke-width="1.25"/>
+<circle cx="483.4" cy="327.6" r="6" fill="#F7F5F0" stroke="#7C8B86" stroke-width="1.25"/>
+<circle cx="380.0" cy="400.0" r="6" fill="#F7F5F0" stroke="#7C8B86" stroke-width="1.25"/>
+<circle cx="276.6" cy="327.6" r="6" fill="#F7F5F0" stroke="#7C8B86" stroke-width="1.25"/>
+<circle cx="295.7" cy="219.3" r="6" fill="#F7F5F0" stroke="#7C8B86" stroke-width="1.25"/>
+<path d="M333.5 380.7l9 9l-9 9l-9 -9z" fill="#2A7163" fill-opacity="0.2" stroke="#2A7163" stroke-width="2"/><text x="318" y="394" font-size="11.5" font-weight="600" fill="#16302B" text-anchor="end">G2</text>
+<text x="478" y="222" font-size="13" font-weight="600" fill="#16302B" text-anchor="start">4 Discover and design</text><text x="478" y="238" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="start">Requirements, architecture, evals</text>
+<text x="497" y="326" font-size="13" font-weight="600" fill="#16302B" text-anchor="start">5 Milestones</text><text x="497" y="342" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="start">Each tied to an objective</text>
+<text x="380" y="424" font-size="13" font-weight="600" fill="#16302B" text-anchor="middle">6 Work breakdown</text><text x="380" y="440" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="middle">WBS, schedule, traceability matrix</text>
+<text x="262" y="326" font-size="13" font-weight="600" fill="#16302B" text-anchor="end">7 Initiation</text><text x="262" y="342" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="end">Charter, RACI, RAID</text>
+<text x="282" y="222" font-size="13" font-weight="600" fill="#16302B" text-anchor="end">8 Execution</text><text x="282" y="238" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="end">Build, evals, shadow mode</text>
+<rect x="60" y="460" width="652" height="28" rx="8" fill="#E6ECE8" stroke="#7C8B86"/><text x="386" y="478" font-size="12.5" font-weight="400" fill="#16302B" text-anchor="middle">9 Monitoring and control runs from initiation to closeout: status, RAID, change control</text>
+<path d="M728 189V516H44V187" fill="none" stroke="#7C8B86" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#ar)"/><text x="386" y="508" font-size="11.5" font-weight="400" fill="#5A6763" text-anchor="middle">Next feature or improvement re-enters at stage 1</text>
+</svg>
